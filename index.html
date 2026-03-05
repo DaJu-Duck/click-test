@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>浏览器自动化测试页面</title>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ===== 顶部导航 ===== */
+    .navbar {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+
+    .navbar .logo {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-right: 40px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 4px;
+      list-style: none;
+      height: 100%;
+    }
+
+    .nav-links > li {
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-links > li > a {
+      padding: 8px 16px;
+      color: var(--text);
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.2s;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .nav-links > li > a:hover {
+      background: #f1f5f9;
+    }
+
+    .nav-links > li > a.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* 二级菜单 */
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      min-width: 200px;
+      padding: 6px;
+      z-index: 200;
+    }
+
+    .nav-links > li:hover .dropdown-menu {
+      display: block;
+    }
+
+    .dropdown-menu a {
+      display: block;
+      padding: 8px 14px;
+      color: var(--text);
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: background 0.15s;
+    }
+
+    .dropdown-menu a:hover {
+      background: #f1f5f9;
+    }
+
+    /* 三级菜单 */
+    .dropdown-menu li {
+      position: relative;
+      list-style: none;
+    }
+
+    .dropdown-menu li .sub-menu {
+      display: none;
+      position: absolute;
+      left: 100%;
+      top: -6px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      min-width: 180px;
+      padding: 6px;
+    }
+
+    .dropdown-menu li:hover > .sub-menu {
+      display: block;
+    }
+
+    .dropdown-menu .has-sub::after {
+      content: '›';
+      float: right;
+      font-size: 16px;
+      color: var(--text-muted);
+    }
+
+    .nav-stats {
+      margin-left: auto;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .nav-stats strong { color: var(--primary); }
+
+    /* ===== 主内容 ===== */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ===== 卡片 ===== */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    /* ===== 按钮 ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .btn:active { transform: scale(0.96); }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { background: #16a34a; }
+
+    .btn-warning { background: var(--warning); color: white; }
+    .btn-warning:hover { background: #d97706; }
+
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { background: #dc2626; }
+
+    .btn-info { background: var(--info); color: white; }
+    .btn-info:hover { background: #2563eb; }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+    .btn-outline:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .btn-lg { padding: 14px 28px; font-size: 16px; }
+
+    .btn[disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* ===== 按钮计数网格 ===== */
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .counter-card {
+      text-align: center;
+      padding: 32px 20px;
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      background: var(--card-bg);
+      transition: all 0.2s;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .counter-card:hover {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
+    }
+
+    .counter-card:active { transform: translateY(0); }
+
+    .counter-card .letter {
+      font-size: 48px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .counter-card .count {
+      font-size: 32px;
+      font-weight: 700;
+      margin: 8px 0;
+    }
+
+    .counter-card .label {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .counter-card:nth-child(1) .letter { color: var(--primary); }
+    .counter-card:nth-child(2) .letter { color: var(--success); }
+    .counter-card:nth-child(3) .letter { color: var(--warning); }
+    .counter-card:nth-child(4) .letter { color: var(--danger); }
+
+    .counter-card:nth-child(1):hover { border-color: var(--primary); }
+    .counter-card:nth-child(2):hover { border-color: var(--success); }
+    .counter-card:nth-child(3):hover { border-color: var(--warning); }
+    .counter-card:nth-child(4):hover { border-color: var(--danger); }
+
+    /* ===== 标签页 ===== */
+    .tabs {
+      display: flex;
+      gap: 2px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 10px 20px;
+      background: none;
+      border: none;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ===== 表单 ===== */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    .form-input:focus { border-color: var(--primary); }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .checkbox-group, .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .checkbox-group label, .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 400;
+      cursor: pointer;
+    }
+
+    select.form-input {
+      appearance: auto;
+      cursor: pointer;
+    }
+
+    /* ===== 手风琴 ===== */
+    .accordion-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+
+    .accordion-header {
+      padding: 14px 18px;
+      background: #f8fafc;
+      cursor: pointer;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+
+    .accordion-header:hover { background: #f1f5f9; }
+
+    .accordion-header::after {
+      content: '+';
+      font-size: 20px;
+      font-weight: 300;
+      color: var(--text-muted);
+      transition: transform 0.2s;
+    }
+
+    .accordion-item.open .accordion-header::after {
+      content: '−';
+    }
+
+    .accordion-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+
+    .accordion-item.open .accordion-body {
+      max-height: 500px;
+    }
+
+    .accordion-body-inner {
+      padding: 16px 18px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ===== 模态框 ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 32px;
+      max-width: 480px;
+      width: 90%;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      animation: modalIn 0.2s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+    }
+
+    .modal-close:hover { background: #f1f5f9; }
+
+    .modal h3 {
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+
+    .modal p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    /* ===== 提示消息 ===== */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 8px;
+    }
+
+    .toast {
+      padding: 12px 20px;
+      border-radius: 8px;
+      color: white;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      animation: toastIn 0.3s ease;
+      cursor: pointer;
+    }
+
+    .toast-success { background: var(--success); }
+    .toast-warning { background: var(--warning); }
+    .toast-danger { background: var(--danger); }
+    .toast-info { background: var(--info); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(50px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ===== 隐藏元素 ===== */
+    .hidden-zone {
+      position: relative;
+      min-height: 60px;
+    }
+
+    .secret-btn {
+      opacity: 0;
+      position: absolute;
+      transition: opacity 0.3s;
+    }
+
+    .hidden-zone:hover .secret-btn {
+      opacity: 1;
+    }
+
+    .invisible-btn {
+      background: transparent;
+      border: 1px dashed transparent;
+      color: transparent;
+      padding: 10px 20px;
+      cursor: default;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+
+    .invisible-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(99, 102, 241, 0.05);
+      cursor: pointer;
+    }
+
+    /* ===== 拖拽排序 ===== */
+    .sortable-list {
+      list-style: none;
+    }
+
+    .sortable-item {
+      padding: 12px 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      user-select: none;
+      transition: box-shadow 0.2s;
+    }
+
+    .sortable-item:hover {
+      box-shadow: var(--shadow);
+    }
+
+    .sortable-item.dragging {
+      opacity: 0.5;
+      cursor: grabbing;
+    }
+
+    .sortable-item .handle {
+      color: var(--text-muted);
+      font-size: 16px;
+    }
+
+    /* ===== 进度条 ===== */
+    .progress-bar {
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 4px;
+      transition: width 0.5s ease;
+      width: 0%;
+    }
+
+    /* ===== 右键菜单 ===== */
+    .context-menu {
+      display: none;
+      position: fixed;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      padding: 6px;
+      z-index: 3000;
+      min-width: 180px;
+    }
+
+    .context-menu.open { display: block; }
+
+    .context-menu-item {
+      padding: 8px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+
+    .context-menu-item:hover { background: #f1f5f9; }
+
+    .context-menu-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
+
+    /* ===== 工具提示 ===== */
+    .tooltip-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    .tooltip-wrapper .tooltip-text {
+      visibility: hidden;
+      opacity: 0;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      white-space: nowrap;
+      transition: opacity 0.2s;
+      pointer-events: none;
+    }
+
+    .tooltip-wrapper:hover .tooltip-text {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    /* ===== 延迟加载区域 ===== */
+    .delayed-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      text-align: center;
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== 双击区域 ===== */
+    .dblclick-zone {
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .dblclick-zone:hover {
+      border-color: var(--info);
+      background: rgba(59, 130, 246, 0.03);
+    }
+
+    /* ===== 表格 ===== */
+    .data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 14px;
+    }
+
+    .data-table th, .data-table td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table th {
+      background: #f8fafc;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .data-table tr:hover td {
+      background: rgba(99, 102, 241, 0.03);
+    }
+
+    .data-table .row-btn {
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    /* ===== 通知徽标 ===== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 600;
+      color: white;
+      min-width: 20px;
+    }
+
+    .badge-primary { background: var(--primary); }
+    .badge-danger { background: var(--danger); }
+    .badge-success { background: var(--success); }
+
+    /* ===== iframe ===== */
+    .iframe-container {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .iframe-container iframe {
+      width: 100%;
+      height: 200px;
+      border: none;
+    }
+
+    /* ===== 操作日志 ===== */
+    .log-panel {
+      background: #1e293b;
+      border-radius: var(--radius);
+      padding: 16px;
+      max-height: 250px;
+      overflow-y: auto;
+      font-family: "SF Mono", Monaco, "Cascadia Code", monospace;
+      font-size: 13px;
+    }
+
+    .log-entry {
+      color: #94a3b8;
+      padding: 2px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .log-entry .time { color: #64748b; }
+    .log-entry .action { color: #22c55e; }
+    .log-entry .target { color: #f59e0b; }
+
+    /* ===== 响应式 ===== */
+    @media (max-width: 768px) {
+      .counter-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    /* ===== 确认对话框 ===== */
+    .confirm-dialog {
+      text-align: center;
+    }
+
+    .confirm-dialog .icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    /* ===== 滑块 ===== */
+    .range-slider {
+      width: 100%;
+      appearance: auto;
+      cursor: pointer;
+    }
+
+    .slider-value {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 8px 0;
+    }
+
+    /* ===== 开关 ===== */
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      display: inline-block;
+    }
+
+    .toggle-switch input { display: none; }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 100px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.3s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background: var(--primary);
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(22px);
+    }
+
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .mb-8 { margin-bottom: 8px; }
+    .mb-12 { margin-bottom: 12px; }
+    .gap-8 { gap: 8px; }
+    .flex { display: flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .text-center { text-align: center; }
+    .text-muted { color: var(--text-muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<!-- ===== 导航栏 ===== -->
+<nav class="navbar" id="navbar">
+  <div class="logo">AutoTest Lab</div>
+  <ul class="nav-links">
+    <li><a class="active" data-page="home" onclick="switchPage('home')">首页</a></li>
+    <li>
+      <a data-page="interactions">交互测试 ▾</a>
+      <ul class="dropdown-menu">
+        <li><a onclick="switchPage('interactions', 'tab-form')">表单元素</a></li>
+        <li><a onclick="switchPage('interactions', 'tab-modal')">模态框 & 对话框</a></li>
+        <li class="has-sub">
+          <a class="has-sub">更多组件 ›</a>
+          <ul class="sub-menu">
+            <li><a onclick="switchPage('interactions', 'tab-accordion')">手风琴</a></li>
+            <li><a onclick="switchPage('interactions', 'tab-table')">数据表格</a></li>
+            <li><a onclick="switchPage('interactions', 'tab-slider')">滑块 & 开关</a></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li>
+      <a data-page="advanced">高级场景 ▾</a>
+      <ul class="dropdown-menu">
+        <li><a onclick="switchPage('advanced', 'adv-hidden')">隐藏元素</a></li>
+        <li><a onclick="switchPage('advanced', 'adv-delayed')">延迟加载</a></li>
+        <li><a onclick="switchPage('advanced', 'adv-dynamic')">动态内容</a></li>
+        <li><a onclick="switchPage('advanced', 'adv-drag')">拖拽排序</a></li>
+        <li><a onclick="switchPage('advanced', 'adv-context')">右键菜单</a></li>
+        <li><a onclick="switchPage('advanced', 'adv-dblclick')">双击交互</a></li>
+      </ul>
+    </li>
+    <li><a data-page="log" onclick="switchPage('log')">操作日志</a></li>
+  </ul>
+  <div class="nav-stats">
+    总点击: <strong id="totalClicks">0</strong>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- ============================== -->
+  <!-- ===== 首页 ===== -->
+  <!-- ============================== -->
+  <div class="page active" id="page-home">
+    <h1 class="section-title">基础按钮计数</h1>
+
+    <div class="counter-grid" id="counterGrid">
+      <div class="counter-card" data-btn="A" onclick="countClick('A')">
+        <div class="letter">A</div>
+        <div class="count" id="count-A">0</div>
+        <div class="label">点击计数</div>
+      </div>
+      <div class="counter-card" data-btn="B" onclick="countClick('B')">
+        <div class="letter">B</div>
+        <div class="count" id="count-B">0</div>
+        <div class="label">点击计数</div>
+      </div>
+      <div class="counter-card" data-btn="C" onclick="countClick('C')">
+        <div class="letter">C</div>
+        <div class="count" id="count-C">0</div>
+        <div class="label">点击计数</div>
+      </div>
+      <div class="counter-card" data-btn="D" onclick="countClick('D')">
+        <div class="letter">D</div>
+        <div class="count" id="count-D">0</div>
+        <div class="label">点击计数</div>
+      </div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-title">快捷操作</div>
+      <div class="card-desc">包含 tooltip、disabled 状态和确认弹窗等不同按钮类型</div>
+      <div class="flex flex-wrap gap-8">
+        <div class="tooltip-wrapper">
+          <button class="btn btn-primary" id="btn-reset" onclick="resetAllCounters()">重置所有计数</button>
+          <span class="tooltip-text">将 ABCD 全部归零</span>
+        </div>
+        <div class="tooltip-wrapper">
+          <button class="btn btn-success" id="btn-random" onclick="randomClick()">随机点击</button>
+          <span class="tooltip-text">随机为某个按钮+1</span>
+        </div>
+        <button class="btn btn-outline" id="btn-disabled" disabled>禁用按钮</button>
+        <button class="btn btn-warning" id="btn-confirm" onclick="showConfirmDialog()">需要确认</button>
+        <button class="btn btn-danger btn-sm" id="btn-danger-sm">小号危险按钮</button>
+        <button class="btn btn-info btn-lg" id="btn-info-lg" onclick="countClick('INFO')">大号信息按钮 <span class="badge badge-danger" id="badge-info">0</span></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">进度任务</div>
+      <div class="card-desc">点击 A 按钮 10 次解锁成就（进度条将填满）</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="text-muted text-center" id="progressText">进度: 0 / 10</div>
+    </div>
+  </div>
+
+  <!-- ============================== -->
+  <!-- ===== 交互测试页 ===== -->
+  <!-- ============================== -->
+  <div class="page" id="page-interactions">
+    <h1 class="section-title">交互测试</h1>
+
+    <div class="tabs" id="interactionTabs">
+      <button class="tab-btn active" data-tab="tab-form" onclick="switchTab('interactionTabs', 'tab-form')">表单元素</button>
+      <button class="tab-btn" data-tab="tab-modal" onclick="switchTab('interactionTabs', 'tab-modal')">模态框 & 对话框</button>
+      <button class="tab-btn" data-tab="tab-accordion" onclick="switchTab('interactionTabs', 'tab-accordion')">手风琴</button>
+      <button class="tab-btn" data-tab="tab-table" onclick="switchTab('interactionTabs', 'tab-table')">数据表格</button>
+      <button class="tab-btn" data-tab="tab-slider" onclick="switchTab('interactionTabs', 'tab-slider')">滑块 & 开关</button>
+    </div>
+
+    <!-- 表单 -->
+    <div class="tab-panel active" id="tab-form">
+      <div class="card">
+        <div class="card-title">表单测试</div>
+        <div class="card-desc">测试各种表单输入元素的自动填写能力</div>
+        <form id="testForm" onsubmit="handleFormSubmit(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="input-name">姓名</label>
+              <input class="form-input" type="text" id="input-name" name="name" placeholder="请输入姓名">
+            </div>
+            <div class="form-group">
+              <label for="input-email">邮箱</label>
+              <input class="form-input" type="email" id="input-email" name="email" placeholder="请输入邮箱">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="input-password">密码</label>
+            <input class="form-input" type="password" id="input-password" name="password" placeholder="请输入密码">
+          </div>
+
+          <div class="form-group">
+            <label for="select-city">城市</label>
+            <select class="form-input" id="select-city" name="city">
+              <option value="">请选择</option>
+              <option value="beijing">北京</option>
+              <option value="shanghai">上海</option>
+              <option value="guangzhou">广州</option>
+              <option value="shenzhen">深圳</option>
+              <option value="hangzhou">杭州</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>兴趣爱好</label>
+            <div class="checkbox-group">
+              <label><input type="checkbox" name="hobby" value="coding"> 编程</label>
+              <label><input type="checkbox" name="hobby" value="reading"> 阅读</label>
+              <label><input type="checkbox" name="hobby" value="gaming"> 游戏</label>
+              <label><input type="checkbox" name="hobby" value="music"> 音乐</label>
+              <label><input type="checkbox" name="hobby" value="sports"> 运动</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>性别</label>
+            <div class="radio-group">
+              <label><input type="radio" name="gender" value="male"> 男</label>
+              <label><input type="radio" name="gender" value="female"> 女</label>
+              <label><input type="radio" name="gender" value="other"> 其他</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="textarea-bio">自我介绍</label>
+            <textarea class="form-input" id="textarea-bio" name="bio" rows="3" placeholder="请写下你的自我介绍..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="input-date">日期选择</label>
+            <input class="form-input" type="date" id="input-date" name="date">
+          </div>
+
+          <div class="form-group">
+            <label for="input-file">文件上传</label>
+            <input class="form-input" type="file" id="input-file" name="file">
+          </div>
+
+          <div class="flex gap-8">
+            <button type="submit" class="btn btn-primary" id="btn-submit">提交表单</button>
+            <button type="reset" class="btn btn-outline" id="btn-form-reset">重置表单</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 模态框 -->
+    <div class="tab-panel" id="tab-modal">
+      <div class="card">
+        <div class="card-title">模态框 & 对话框</div>
+        <div class="card-desc">测试弹窗的打开、关闭、交互操作</div>
+        <div class="flex flex-wrap gap-8">
+          <button class="btn btn-primary" onclick="openModal('modal-info')">信息弹窗</button>
+          <button class="btn btn-warning" onclick="openModal('modal-confirm')">确认弹窗</button>
+          <button class="btn btn-danger" onclick="openModal('modal-nested')">嵌套弹窗</button>
+          <button class="btn btn-success" onclick="showAlert()">原生 Alert</button>
+          <button class="btn btn-info" onclick="showPrompt()">原生 Prompt</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 手风琴 -->
+    <div class="tab-panel" id="tab-accordion">
+      <div class="card">
+        <div class="card-title">手风琴面板</div>
+        <div class="card-desc">测试展开/收起交互</div>
+        <div class="accordion-item" onclick="toggleAccordion(this)">
+          <div class="accordion-header">第一项：什么是浏览器自动化？</div>
+          <div class="accordion-body">
+            <div class="accordion-body-inner">浏览器自动化是通过脚本或工具模拟人类在浏览器中的操作，如点击、输入、滚动等，用于测试、数据采集、重复性任务处理等场景。</div>
+          </div>
+        </div>
+        <div class="accordion-item" onclick="toggleAccordion(this)">
+          <div class="accordion-header">第二项：常见的自动化工具有哪些？</div>
+          <div class="accordion-body">
+            <div class="accordion-body-inner">Selenium、Puppeteer、Playwright、Cypress 是最常用的浏览器自动化工具。Chrome 扩展 API 也可以实现一定程度的自动化。</div>
+          </div>
+        </div>
+        <div class="accordion-item" onclick="toggleAccordion(this)">
+          <div class="accordion-header">第三项：这个测试页面能做什么？</div>
+          <div class="accordion-body">
+            <div class="accordion-body-inner">这个页面包含了多种交互场景：基础按钮点击、表单填写、模态框、延迟加载、隐藏元素、右键菜单、拖拽排序等，可以全面测试你的自动化插件。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 数据表格 -->
+    <div class="tab-panel" id="tab-table">
+      <div class="card">
+        <div class="card-title">数据表格</div>
+        <div class="card-desc">测试表格中的按钮交互和行选择</div>
+        <table class="data-table" id="dataTable">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)"></th>
+              <th>ID</th>
+              <th>名称</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="checkbox" class="row-select" value="1"></td>
+              <td>001</td>
+              <td>测试项目 Alpha</td>
+              <td><span class="badge badge-success">活跃</span></td>
+              <td>
+                <button class="btn btn-primary btn-sm row-btn" onclick="tableAction('编辑', '001')">编辑</button>
+                <button class="btn btn-danger btn-sm row-btn" onclick="tableAction('删除', '001')">删除</button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" class="row-select" value="2"></td>
+              <td>002</td>
+              <td>测试项目 Beta</td>
+              <td><span class="badge badge-primary">进行中</span></td>
+              <td>
+                <button class="btn btn-primary btn-sm row-btn" onclick="tableAction('编辑', '002')">编辑</button>
+                <button class="btn btn-danger btn-sm row-btn" onclick="tableAction('删除', '002')">删除</button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" class="row-select" value="3"></td>
+              <td>003</td>
+              <td>测试项目 Gamma</td>
+              <td><span class="badge badge-danger">已暂停</span></td>
+              <td>
+                <button class="btn btn-primary btn-sm row-btn" onclick="tableAction('编辑', '003')">编辑</button>
+                <button class="btn btn-danger btn-sm row-btn" onclick="tableAction('删除', '003')">删除</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="mt-12 flex gap-8">
+          <button class="btn btn-outline btn-sm" onclick="addTableRow()">添加行</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteSelected()">删除选中</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 滑块 & 开关 -->
+    <div class="tab-panel" id="tab-slider">
+      <div class="card">
+        <div class="card-title">滑块控制</div>
+        <div class="card-desc">测试 range 滑块的拖拽操作</div>
+        <input type="range" class="range-slider" id="rangeSlider" min="0" max="100" value="50" oninput="updateSlider(this.value)">
+        <div class="slider-value" id="sliderValue">50</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">开关控制</div>
+        <div class="card-desc">测试 toggle 开关的点击操作</div>
+        <div class="flex-between mb-12">
+          <span>开启通知</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-notify" onchange="handleToggle('通知', this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="flex-between mb-12">
+          <span>深色模式</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-dark" onchange="handleToggle('深色模式', this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="flex-between mb-12">
+          <span>自动保存</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-autosave" checked onchange="handleToggle('自动保存', this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== -->
+  <!-- ===== 高级场景页 ===== -->
+  <!-- ============================== -->
+  <div class="page" id="page-advanced">
+    <h1 class="section-title">高级测试场景</h1>
+
+    <div class="tabs" id="advancedTabs">
+      <button class="tab-btn active" data-tab="adv-hidden" onclick="switchTab('advancedTabs', 'adv-hidden')">隐藏元素</button>
+      <button class="tab-btn" data-tab="adv-delayed" onclick="switchTab('advancedTabs', 'adv-delayed')">延迟加载</button>
+      <button class="tab-btn" data-tab="adv-dynamic" onclick="switchTab('advancedTabs', 'adv-dynamic')">动态内容</button>
+      <button class="tab-btn" data-tab="adv-drag" onclick="switchTab('advancedTabs', 'adv-drag')">拖拽排序</button>
+      <button class="tab-btn" data-tab="adv-context" onclick="switchTab('advancedTabs', 'adv-context')">右键菜单</button>
+      <button class="tab-btn" data-tab="adv-dblclick" onclick="switchTab('advancedTabs', 'adv-dblclick')">双击交互</button>
+    </div>
+
+    <!-- 隐藏元素 -->
+    <div class="tab-panel active" id="adv-hidden">
+      <div class="card">
+        <div class="card-title">悬停显示按钮</div>
+        <div class="card-desc">鼠标悬停在区域内才会显示的按钮</div>
+        <div class="hidden-zone">
+          <button class="btn btn-primary secret-btn" style="top:10px;left:20px" onclick="logAction('点击了悬停隐藏按钮 E')">隐藏按钮 E</button>
+          <button class="btn btn-success secret-btn" style="top:10px;right:20px" onclick="logAction('点击了悬停隐藏按钮 F')">隐藏按钮 F</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">透明按钮</div>
+        <div class="card-desc">默认完全透明，悬停后才可见的按钮</div>
+        <div class="flex gap-8">
+          <button class="invisible-btn" onclick="logAction('点击了透明按钮 G')">透明按钮 G</button>
+          <button class="invisible-btn" onclick="logAction('点击了透明按钮 H')">透明按钮 H</button>
+          <button class="invisible-btn" onclick="logAction('点击了透明按钮 I')">透明按钮 I</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">条件显示按钮</div>
+        <div class="card-desc">输入密码 "test123" 后显示隐藏按钮</div>
+        <div class="flex gap-8" style="align-items:flex-end">
+          <div class="form-group" style="margin-bottom:0;flex:1">
+            <input class="form-input" type="text" id="secretInput" placeholder='输入密码 "test123"' oninput="checkSecret(this.value)">
+          </div>
+          <button class="btn btn-primary" id="secretBtn" style="display:none" onclick="logAction('成功点击了密码隐藏按钮!')">解锁的按钮</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 延迟加载 -->
+    <div class="tab-panel" id="adv-delayed">
+      <div class="card">
+        <div class="card-title">延迟加载内容</div>
+        <div class="card-desc">点击按钮后，内容在 2 秒后出现</div>
+        <button class="btn btn-primary mb-12" id="btn-load-delay" onclick="loadDelayed()">加载延迟内容</button>
+        <div class="delayed-zone" id="delayedZone">
+          <div class="text-muted">点击上方按钮加载内容</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">倒计时按钮</div>
+        <div class="card-desc">按钮在 3 秒倒计时后才可点击</div>
+        <button class="btn btn-warning" id="btn-countdown" disabled onclick="logAction('倒计时按钮被点击!')">等待中... (3s)</button>
+        <button class="btn btn-outline btn-sm mt-12" onclick="startCountdown()">开始倒计时</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">自动消失元素</div>
+        <div class="card-desc">点击按钮后，出现一个 3 秒后自动消失的元素，需要在消失前点击它</div>
+        <button class="btn btn-danger" onclick="showFleeting()">显示限时按钮</button>
+        <div id="fleetingZone" class="mt-12"></div>
+      </div>
+    </div>
+
+    <!-- 动态内容 -->
+    <div class="tab-panel" id="adv-dynamic">
+      <div class="card">
+        <div class="card-title">动态添加按钮</div>
+        <div class="card-desc">每次点击都会生成一个新按钮</div>
+        <button class="btn btn-primary mb-12" onclick="addDynamicButton()">添加新按钮</button>
+        <div id="dynamicButtonZone" class="flex flex-wrap gap-8"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">无限滚动列表</div>
+        <div class="card-desc">滚动到底部自动加载更多内容</div>
+        <div id="infiniteList" style="max-height:250px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px" onscroll="handleInfiniteScroll(this)">
+        </div>
+        <div class="text-muted mt-12" id="loadMoreStatus">已加载 0 条</div>
+      </div>
+    </div>
+
+    <!-- 拖拽排序 -->
+    <div class="tab-panel" id="adv-drag">
+      <div class="card">
+        <div class="card-title">拖拽排序</div>
+        <div class="card-desc">通过拖拽重新排列列表项</div>
+        <ul class="sortable-list" id="sortableList">
+          <li class="sortable-item" draggable="true"><span class="handle">☰</span> 项目 1 - 设计稿审核</li>
+          <li class="sortable-item" draggable="true"><span class="handle">☰</span> 项目 2 - 前端开发</li>
+          <li class="sortable-item" draggable="true"><span class="handle">☰</span> 项目 3 - 后端 API</li>
+          <li class="sortable-item" draggable="true"><span class="handle">☰</span> 项目 4 - 测试验收</li>
+          <li class="sortable-item" draggable="true"><span class="handle">☰</span> 项目 5 - 部署上线</li>
+        </ul>
+        <button class="btn btn-outline btn-sm mt-12" onclick="logSortOrder()">记录当前顺序</button>
+      </div>
+    </div>
+
+    <!-- 右键菜单 -->
+    <div class="tab-panel" id="adv-context">
+      <div class="card">
+        <div class="card-title">自定义右键菜单</div>
+        <div class="card-desc">在下方彩色区域右键点击会弹出自定义菜单</div>
+        <div id="contextArea" style="height:200px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);border-radius:12px;display:flex;align-items:center;justify-content:center;color:white;font-size:18px;font-weight:600;cursor:context-menu" oncontextmenu="showContextMenu(event)">
+          在此区域右键点击
+        </div>
+      </div>
+    </div>
+
+    <!-- 双击交互 -->
+    <div class="tab-panel" id="adv-dblclick">
+      <div class="card">
+        <div class="card-title">双击交互</div>
+        <div class="card-desc">双击区域可以触发特殊操作</div>
+        <div class="dblclick-zone" id="dblclickZone" ondblclick="handleDblClick()">
+          <div style="font-size:48px;margin-bottom:8px">🎯</div>
+          <div style="font-size:16px;font-weight:600">双击此区域</div>
+          <div class="text-muted">双击次数: <strong id="dblclickCount">0</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">长按检测</div>
+        <div class="card-desc">按住按钮 1 秒以上松开触发</div>
+        <button class="btn btn-info btn-lg" id="longPressBtn" onmousedown="startLongPress()" onmouseup="endLongPress()" onmouseleave="cancelLongPress()">
+          按住我 1 秒
+        </button>
+        <div class="text-muted mt-12" id="longPressStatus">等待长按...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================== -->
+  <!-- ===== 操作日志页 ===== -->
+  <!-- ============================== -->
+  <div class="page" id="page-log">
+    <h1 class="section-title">操作日志</h1>
+    <div class="card">
+      <div class="flex-between mb-12">
+        <div class="card-title">所有操作记录</div>
+        <button class="btn btn-outline btn-sm" onclick="clearLog()">清空日志</button>
+      </div>
+      <div class="log-panel" id="logPanel">
+        <div class="log-entry"><span class="time">[系统]</span> <span class="action">页面已加载</span>，开始记录操作...</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== 模态框 ===== -->
+<div class="modal-overlay" id="modal-info">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-info')">&times;</button>
+    <h3>信息提示</h3>
+    <p>这是一个简单的信息提示模态框。你可以测试打开和关闭操作，以及点击遮罩层关闭。</p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="closeModal('modal-info')">知道了</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal confirm-dialog">
+    <button class="modal-close" onclick="closeModal('modal-confirm')">&times;</button>
+    <div class="icon">⚠️</div>
+    <h3>确认操作</h3>
+    <p>你确定要执行这个操作吗？此操作不可撤销。</p>
+    <div class="modal-actions" style="justify-content:center">
+      <button class="btn btn-outline" onclick="closeModal('modal-confirm'); logAction('确认弹窗：取消')">取消</button>
+      <button class="btn btn-danger" onclick="closeModal('modal-confirm'); logAction('确认弹窗：确认执行')">确认执行</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-nested">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-nested')">&times;</button>
+    <h3>嵌套弹窗 - 第一层</h3>
+    <p>这是第一层弹窗。点击下方按钮打开第二层弹窗来测试嵌套场景。</p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="openModal('modal-nested-2')">打开第二层弹窗</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-nested-2" style="z-index:1001">
+  <div class="modal" style="max-width:380px">
+    <button class="modal-close" onclick="closeModal('modal-nested-2')">&times;</button>
+    <h3>嵌套弹窗 - 第二层</h3>
+    <p>你已经深入到第二层弹窗了！</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-nested-2')">关闭此层</button>
+      <button class="btn btn-danger" onclick="closeModal('modal-nested-2');closeModal('modal-nested')">全部关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 右键菜单 ===== -->
+<div class="context-menu" id="contextMenu">
+  <div class="context-menu-item" onclick="contextAction('复制')">📋 复制</div>
+  <div class="context-menu-item" onclick="contextAction('粘贴')">📄 粘贴</div>
+  <div class="context-menu-divider"></div>
+  <div class="context-menu-item" onclick="contextAction('刷新')">🔄 刷新</div>
+  <div class="context-menu-item" onclick="contextAction('查看源码')">💻 查看源码</div>
+  <div class="context-menu-divider"></div>
+  <div class="context-menu-item" onclick="contextAction('关于')">ℹ️ 关于</div>
+</div>
+
+<!-- ===== Toast 容器 ===== -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  // ===== 全局状态 =====
+  const state = {
+    counts: { A: 0, B: 0, C: 0, D: 0, INFO: 0 },
+    totalClicks: 0,
+    dblClickCount: 0,
+    dynamicBtnCount: 0,
+    listItemCount: 0,
+    tableRowCount: 3,
+    logs: [],
+  };
+
+  // ===== 按钮计数 =====
+  function countClick(id) {
+    state.counts[id]++;
+    state.totalClicks++;
+
+    if (id !== 'INFO') {
+      document.getElementById(`count-${id}`).textContent = state.counts[id];
+    } else {
+      document.getElementById('badge-info').textContent = state.counts.INFO;
+    }
+    document.getElementById('totalClicks').textContent = state.totalClicks;
+
+    logAction(`按钮 ${id} 被点击，当前计数: ${state.counts[id]}`);
+
+    if (id === 'A') {
+      const progress = Math.min(state.counts.A / 10 * 100, 100);
+      document.getElementById('progressFill').style.width = progress + '%';
+      document.getElementById('progressText').textContent = `进度: ${Math.min(state.counts.A, 10)} / 10`;
+      if (state.counts.A === 10) {
+        showToast('🎉 成就解锁：A 按钮点击 10 次！', 'success');
+      }
+    }
+  }
+
+  function resetAllCounters() {
+    Object.keys(state.counts).forEach(k => {
+      state.counts[k] = 0;
+      const el = document.getElementById(`count-${k}`);
+      if (el) el.textContent = '0';
+    });
+    document.getElementById('badge-info').textContent = '0';
+    document.getElementById('progressFill').style.width = '0%';
+    document.getElementById('progressText').textContent = '进度: 0 / 10';
+    logAction('所有计数已重置');
+    showToast('计数已全部重置', 'info');
+  }
+
+  function randomClick() {
+    const keys = ['A', 'B', 'C', 'D'];
+    const key = keys[Math.floor(Math.random() * keys.length)];
+    countClick(key);
+    showToast(`随机点击了按钮 ${key}`, 'info');
+  }
+
+  // ===== 页面切换 =====
+  function switchPage(pageName, tabId) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(`page-${pageName}`).classList.add('active');
+
+    document.querySelectorAll('.nav-links > li > a').forEach(a => a.classList.remove('active'));
+    const navLink = document.querySelector(`.nav-links > li > a[data-page="${pageName}"]`);
+    if (navLink) navLink.classList.add('active');
+
+    if (tabId) {
+      const tabsContainer = pageName === 'interactions' ? 'interactionTabs' : 'advancedTabs';
+      setTimeout(() => switchTab(tabsContainer, tabId), 50);
+    }
+
+    logAction(`切换到页面: ${pageName}${tabId ? ' > ' + tabId : ''}`);
+  }
+
+  // ===== 标签页切换 =====
+  function switchTab(containerId, tabId) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const page = container.closest('.page');
+
+    container.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tabId);
+    });
+
+    page.querySelectorAll('.tab-panel').forEach(panel => {
+      panel.classList.toggle('active', panel.id === tabId);
+    });
+
+    logAction(`切换标签: ${tabId}`);
+  }
+
+  // ===== 模态框 =====
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+    logAction(`打开模态框: ${id}`);
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+    logAction(`关闭模态框: ${id}`);
+  }
+
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) {
+        overlay.classList.remove('open');
+      }
+    });
+  });
+
+  // ===== 原生对话框 =====
+  function showAlert() {
+    alert('这是一个原生 Alert 对话框！');
+    logAction('触发原生 Alert');
+  }
+
+  function showPrompt() {
+    const result = prompt('请输入你的名字：', '测试用户');
+    if (result) {
+      logAction(`原生 Prompt 输入: "${result}"`);
+      showToast(`你好，${result}！`, 'success');
+    }
+  }
+
+  function showConfirmDialog() {
+    const result = confirm('你确定要继续吗？');
+    logAction(`原生 Confirm: ${result ? '确认' : '取消'}`);
+  }
+
+  // ===== 手风琴 =====
+  function toggleAccordion(item) {
+    item.classList.toggle('open');
+    logAction(`手风琴 ${item.classList.contains('open') ? '展开' : '收起'}`);
+  }
+
+  // ===== 表单 =====
+  function handleFormSubmit(e) {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const data = {};
+    formData.forEach((val, key) => {
+      if (data[key]) {
+        data[key] = Array.isArray(data[key]) ? [...data[key], val] : [data[key], val];
+      } else {
+        data[key] = val;
+      }
+    });
+    logAction(`表单提交: ${JSON.stringify(data)}`);
+    showToast('表单提交成功！', 'success');
+  }
+
+  // ===== 表格 =====
+  function toggleSelectAll(checkbox) {
+    document.querySelectorAll('.row-select').forEach(cb => {
+      cb.checked = checkbox.checked;
+    });
+    logAction(`全选: ${checkbox.checked}`);
+  }
+
+  function tableAction(action, id) {
+    logAction(`表格操作: ${action} - 项目 ${id}`);
+    showToast(`${action}了项目 ${id}`, 'info');
+  }
+
+  function addTableRow() {
+    state.tableRowCount++;
+    const id = String(state.tableRowCount).padStart(3, '0');
+    const tbody = document.querySelector('#dataTable tbody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="checkbox" class="row-select" value="${state.tableRowCount}"></td>
+      <td>${id}</td>
+      <td>新增项目 ${id}</td>
+      <td><span class="badge badge-primary">新建</span></td>
+      <td>
+        <button class="btn btn-primary btn-sm row-btn" onclick="tableAction('编辑', '${id}')">编辑</button>
+        <button class="btn btn-danger btn-sm row-btn" onclick="tableAction('删除', '${id}')">删除</button>
+      </td>`;
+    tbody.appendChild(tr);
+    logAction(`添加表格行: ${id}`);
+  }
+
+  function deleteSelected() {
+    const checked = document.querySelectorAll('.row-select:checked');
+    checked.forEach(cb => cb.closest('tr').remove());
+    logAction(`删除 ${checked.length} 行`);
+    if (checked.length) showToast(`删除了 ${checked.length} 行`, 'danger');
+  }
+
+  // ===== 滑块 =====
+  function updateSlider(val) {
+    document.getElementById('sliderValue').textContent = val;
+  }
+
+  // ===== 开关 =====
+  function handleToggle(name, checked) {
+    logAction(`开关 "${name}": ${checked ? '开启' : '关闭'}`);
+  }
+
+  // ===== 隐藏按钮 =====
+  function checkSecret(val) {
+    const btn = document.getElementById('secretBtn');
+    btn.style.display = val === 'test123' ? 'inline-flex' : 'none';
+  }
+
+  // ===== 延迟加载 =====
+  function loadDelayed() {
+    const zone = document.getElementById('delayedZone');
+    zone.innerHTML = '<div class="spinner"></div><div class="text-muted">加载中...</div>';
+    document.getElementById('btn-load-delay').disabled = true;
+    logAction('开始延迟加载...');
+
+    setTimeout(() => {
+      zone.innerHTML = `
+        <div style="font-size:32px;margin-bottom:8px">✅</div>
+        <div style="font-weight:600;margin-bottom:8px">加载完成！</div>
+        <button class="btn btn-success btn-sm" id="btn-delayed-action" onclick="logAction('延迟加载的按钮被点击!')">延迟加载的按钮</button>
+      `;
+      document.getElementById('btn-load-delay').disabled = false;
+      logAction('延迟内容加载完成');
+      showToast('内容加载完成！', 'success');
+    }, 2000);
+  }
+
+  // ===== 倒计时 =====
+  function startCountdown() {
+    const btn = document.getElementById('btn-countdown');
+    btn.disabled = true;
+    let sec = 3;
+    btn.textContent = `等待中... (${sec}s)`;
+    logAction('倒计时开始');
+
+    const timer = setInterval(() => {
+      sec--;
+      btn.textContent = sec > 0 ? `等待中... (${sec}s)` : '可以点击了!';
+      if (sec <= 0) {
+        clearInterval(timer);
+        btn.disabled = false;
+        showToast('按钮已解锁！', 'warning');
+        logAction('倒计时结束，按钮已解锁');
+      }
+    }, 1000);
+  }
+
+  // ===== 限时按钮 =====
+  function showFleeting() {
+    const zone = document.getElementById('fleetingZone');
+    const id = 'fleeting-' + Date.now();
+    zone.innerHTML = `<button class="btn btn-danger" id="${id}" onclick="logAction('成功在消失前点击了限时按钮!'); this.remove();">快点我！(3秒后消失)</button>`;
+    logAction('限时按钮出现');
+
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.remove();
+        logAction('限时按钮已消失，未被点击');
+        showToast('太慢了，按钮已消失！', 'danger');
+      }
+    }, 3000);
+  }
+
+  // ===== 动态按钮 =====
+  function addDynamicButton() {
+    state.dynamicBtnCount++;
+    const zone = document.getElementById('dynamicButtonZone');
+    const colors = ['primary', 'success', 'warning', 'danger', 'info'];
+    const color = colors[state.dynamicBtnCount % colors.length];
+    const btn = document.createElement('button');
+    btn.className = `btn btn-${color} btn-sm`;
+    btn.textContent = `动态按钮 #${state.dynamicBtnCount}`;
+    btn.onclick = () => logAction(`动态按钮 #${state.dynamicBtnCount} 被点击`);
+    zone.appendChild(btn);
+    logAction(`创建动态按钮 #${state.dynamicBtnCount}`);
+  }
+
+  // ===== 无限滚动 =====
+  function loadListItems(count = 20) {
+    const list = document.getElementById('infiniteList');
+    for (let i = 0; i < count; i++) {
+      state.listItemCount++;
+      const item = document.createElement('div');
+      item.style.cssText = 'padding:10px 14px;border-bottom:1px solid var(--border);font-size:14px;display:flex;justify-content:space-between;align-items:center';
+      item.innerHTML = `
+        <span>列表项 #${state.listItemCount}</span>
+        <button class="btn btn-outline btn-sm" onclick="logAction('列表项 #${state.listItemCount} 操作')">操作</button>`;
+      list.appendChild(item);
+    }
+    document.getElementById('loadMoreStatus').textContent = `已加载 ${state.listItemCount} 条`;
+  }
+
+  function handleInfiniteScroll(el) {
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 10) {
+      loadListItems(10);
+      logAction('触发无限滚动加载');
+    }
+  }
+
+  // ===== 拖拽排序 =====
+  let dragItem = null;
+  const sortableList = document.getElementById('sortableList');
+
+  sortableList.addEventListener('dragstart', (e) => {
+    dragItem = e.target.closest('.sortable-item');
+    if (dragItem) dragItem.classList.add('dragging');
+  });
+
+  sortableList.addEventListener('dragend', (e) => {
+    if (dragItem) dragItem.classList.remove('dragging');
+    dragItem = null;
+  });
+
+  sortableList.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    const target = e.target.closest('.sortable-item');
+    if (target && target !== dragItem) {
+      const rect = target.getBoundingClientRect();
+      const mid = rect.top + rect.height / 2;
+      if (e.clientY < mid) {
+        sortableList.insertBefore(dragItem, target);
+      } else {
+        sortableList.insertBefore(dragItem, target.nextSibling);
+      }
+    }
+  });
+
+  function logSortOrder() {
+    const items = [...sortableList.querySelectorAll('.sortable-item')].map(el => el.textContent.trim());
+    logAction(`当前排序: ${items.join(' → ')}`);
+  }
+
+  // ===== 右键菜单 =====
+  function showContextMenu(e) {
+    e.preventDefault();
+    const menu = document.getElementById('contextMenu');
+    menu.style.left = e.clientX + 'px';
+    menu.style.top = e.clientY + 'px';
+    menu.classList.add('open');
+    logAction('右键菜单打开');
+  }
+
+  document.addEventListener('click', () => {
+    document.getElementById('contextMenu').classList.remove('open');
+  });
+
+  function contextAction(name) {
+    logAction(`右键菜单操作: ${name}`);
+    showToast(`执行了: ${name}`, 'info');
+  }
+
+  // ===== 双击 =====
+  function handleDblClick() {
+    state.dblClickCount++;
+    document.getElementById('dblclickCount').textContent = state.dblClickCount;
+    logAction(`双击区域，第 ${state.dblClickCount} 次`);
+  }
+
+  // ===== 长按 =====
+  let longPressTimer = null;
+  let longPressStart = 0;
+
+  function startLongPress() {
+    longPressStart = Date.now();
+    document.getElementById('longPressStatus').textContent = '按住中...';
+    longPressTimer = setTimeout(() => {
+      document.getElementById('longPressStatus').textContent = '✅ 长按成功！可以松开了';
+    }, 1000);
+  }
+
+  function endLongPress() {
+    const duration = Date.now() - longPressStart;
+    clearTimeout(longPressTimer);
+    if (duration >= 1000) {
+      logAction(`长按成功！持续 ${duration}ms`);
+      showToast('长按成功！', 'success');
+      document.getElementById('longPressStatus').textContent = `✅ 长按成功！持续 ${duration}ms`;
+    } else {
+      document.getElementById('longPressStatus').textContent = `❌ 太短了 (${duration}ms)，需要 1000ms`;
+    }
+  }
+
+  function cancelLongPress() {
+    clearTimeout(longPressTimer);
+    document.getElementById('longPressStatus').textContent = '等待长按...';
+  }
+
+  // ===== Toast 提示 =====
+  function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.textContent = message;
+    toast.onclick = () => toast.remove();
+    container.appendChild(toast);
+
+    setTimeout(() => {
+      if (toast.parentNode) toast.remove();
+    }, 3000);
+  }
+
+  // ===== 操作日志 =====
+  function logAction(message) {
+    const time = new Date().toLocaleTimeString('zh-CN');
+    state.logs.push({ time, message });
+
+    const panel = document.getElementById('logPanel');
+    const entry = document.createElement('div');
+    entry.className = 'log-entry';
+    entry.innerHTML = `<span class="time">[${time}]</span> <span class="action">${message}</span>`;
+    panel.appendChild(entry);
+    panel.scrollTop = panel.scrollHeight;
+  }
+
+  function clearLog() {
+    state.logs = [];
+    document.getElementById('logPanel').innerHTML = '<div class="log-entry"><span class="time">[系统]</span> <span class="action">日志已清空</span></div>';
+  }
+
+  // ===== 初始化 =====
+  loadListItems(20);
+  startCountdown();
+</script>
+
+</body>
+</html>
